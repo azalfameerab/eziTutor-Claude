@@ -1,11 +1,18 @@
 import 'server-only';
 import { ApiError, createApiClient } from '@ezitutor/api-client';
 import { cache } from 'react';
-import { API_URL } from './env';
+import { API_URL, SITE_URL } from './env';
+
+/** API_SERVICE_URL is the private address that Vercel gives (see vercel.json). */
+const { API_INTERNAL_URL, API_SERVICE_URL } = process.env;
+const baseUrl =
+  API_INTERNAL_URL ||
+  (API_SERVICE_URL && new URL('/api/v1', API_SERVICE_URL).href) ||
+  new URL(API_URL, SITE_URL).href;
 
 const client = (seconds: number) =>
   createApiClient({
-    baseUrl: process.env.API_INTERNAL_URL || API_URL,
+    baseUrl,
     platform: 'server',
     internalKey: process.env.INTERNAL_API_KEY,
     fetch: (url, init) => fetch(url, { ...init, next: { revalidate: seconds } }),

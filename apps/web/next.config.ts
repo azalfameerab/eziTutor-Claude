@@ -2,10 +2,24 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { fileURLToPath } from 'node:url';
 
+// On Vercel the website and the API share one address, so no public settings are needed.
+const { VERCEL, VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL } =
+  process.env;
+const vercelHost =
+  (VERCEL_ENV === 'production' ? VERCEL_PROJECT_PRODUCTION_URL : VERCEL_BRANCH_URL) || VERCEL_URL;
+const vercelEnv: Record<string, string> =
+  VERCEL && vercelHost
+    ? {
+        NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || `https://${vercelHost}`,
+        NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '/api/v1',
+      }
+    : {};
+
 const nextConfig: NextConfig = {
   // Set by the Dockerfile. Makes a small folder with only the files the server needs.
   output: process.env.NEXT_STANDALONE ? 'standalone' : undefined,
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
+  env: vercelEnv,
   poweredByHeader: false,
   headers: async () => [
     {

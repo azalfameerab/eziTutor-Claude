@@ -1,9 +1,17 @@
+import { createRequire } from 'node:module';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { cleanupOpenApiDoc } from 'nestjs-zod';
 import { API_PREFIX, config } from './config.js';
+
+// Vercel only ships files it sees in the code. The API documentation page needs these.
+const require = createRequire(import.meta.url);
+require.resolve('swagger-ui-dist/swagger-ui-bundle.js');
+require.resolve('swagger-ui-dist/swagger-ui-standalone-preset.js');
+require.resolve('swagger-ui-dist/swagger-ui.css');
+require.resolve('swagger-ui-dist/favicon-32x32.png');
 
 /** Shared by main.ts and the tests. */
 export function setupApp(app: NestExpressApplication) {

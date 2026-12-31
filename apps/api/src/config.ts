@@ -3,6 +3,19 @@ import { z } from 'zod';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
+// On Vercel the website and the API share one address, which Vercel tells us.
+if (process.env.VERCEL) {
+  const { VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL } = process.env;
+  const host =
+    (VERCEL_ENV === 'production' ? VERCEL_PROJECT_PRODUCTION_URL : VERCEL_BRANCH_URL) || VERCEL_URL;
+  if (host) {
+    process.env.WEB_URL ||= `https://${host}`;
+    process.env.API_URL ||= process.env.WEB_URL;
+    process.env.CORS_ORIGINS ||= process.env.WEB_URL;
+  }
+  process.env.TRUST_PROXY ||= '1';
+}
+
 const optional = z
   .string()
   .optional()
@@ -25,6 +38,7 @@ const schema = z
     CODE_SECRET: z.string().min(32),
     ENCRYPTION_KEY: z.string().regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters'),
     INTERNAL_API_KEY: optional,
+    CRON_SECRET: optional,
     STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
     S3_ENDPOINT: optional,
     S3_REGION: z.string().default('us-east-1'),

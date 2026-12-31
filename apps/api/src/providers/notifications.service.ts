@@ -1,4 +1,5 @@
 import { Global, Injectable, Logger, Module } from '@nestjs/common';
+import { inBackground } from '../common/background.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { config } from '../config.js';
 import { EmailProvider } from './messaging.js';
@@ -45,8 +46,10 @@ export class NotificationsService {
 
   /** Never throws and is not awaited by callers: a failed email must not break an action. */
   notify(userId: string, event: keyof typeof TEXT): void {
-    this.deliver(userId, event).catch((e: unknown) =>
-      this.logger.error(`Could not send ${event}: ${String(e)}`),
+    inBackground(
+      this.deliver(userId, event).catch((e: unknown) =>
+        this.logger.error(`Could not send ${event}: ${String(e)}`),
+      ),
     );
   }
 

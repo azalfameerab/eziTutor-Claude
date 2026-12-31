@@ -21,6 +21,7 @@ import { CatalogService } from './modules/catalog/catalog.service.js';
 import { FilesController, LocalFilesController } from './modules/files/files.controller.js';
 import { FilesService } from './modules/files/files.service.js';
 import { HealthController } from './modules/health/health.controller.js';
+import { JobsController } from './modules/jobs.controller.js';
 import { JobsService } from './modules/jobs.service.js';
 import { ParentsController } from './modules/parents/parents.controller.js';
 import { ContactMessagesController } from './modules/reports/contact-messages.controller.js';
@@ -53,6 +54,7 @@ import { StorageModule } from './providers/storage.js';
   ],
   controllers: [
     HealthController,
+    JobsController,
     AuthController,
     MeController,
     CatalogController,

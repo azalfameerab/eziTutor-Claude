@@ -3,8 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
+    "build:vercel": "turbo run build --filter=@ezitutor/api^... && pnpm build && node dist/scripts/release.js",
     "dev": "prisma generate && nest start --watch --preserveWatchOutput",
     "start": "node dist/main.js",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
@@ -29,6 +33,7 @@
     "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@vercel/functions": "^4.0.10",
     "cookie-parser": "^1.4.7",
     "helmet": "^9.0.0",
     "ioredis": "^6.2.0",
@@ -40,6 +45,7 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "sharp": "^0.35.6",
+    "swagger-ui-dist": "5.36.0",
     "zod": "catalog:"
   },
   "devDependencies": {

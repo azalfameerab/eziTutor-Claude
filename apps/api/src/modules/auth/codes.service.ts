@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
 import { keyedHash, safeEqual } from '../../common/crypto.js';
+import { inBackground } from '../../common/background.js';
 import { AppError } from '../../common/errors.js';
 import { PrismaService } from '../../common/prisma.service.js';
 import type { CodePurpose } from '../../generated/prisma/client.js';
@@ -54,8 +55,10 @@ export class CodesService {
       ? this.email.send(target, 'Your eziTutor code', text)
       : this.sms.send(target, text);
     // Not awaited: response time must not show whether an account exists.
-    sending.catch((e: unknown) =>
-      this.logger.error(`Could not send a ${purpose} code: ${String(e)}`),
+    inBackground(
+      sending.catch((e: unknown) =>
+        this.logger.error(`Could not send a ${purpose} code: ${String(e)}`),
+      ),
     );
   }
 

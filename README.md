@@ -15,7 +15,7 @@ Parents in Pakistan find tutors. Tutors make profiles that an admin checks befor
 
 ## Start
 
-You need Node 22.12+, pnpm 10 and Docker (or your own PostgreSQL 16+).
+You need Node 22 (22.12 or newer), pnpm 10 and Docker (or your own PostgreSQL 16+).
 
 ```bash
 pnpm install
@@ -67,4 +67,5 @@ The password is `password123` for all of them.
 
 - [Run and test each step](docs/testing.md)
 - [How it works: privacy rules, security, Urdu, mobile, later features](docs/architecture.md)
-- [Deployment](docs/deployment.md)
+- [Deploy on Vercel](docs/vercel.md)
+- [Deploy with Docker](docs/deployment.md)
