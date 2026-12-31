@@ -12,6 +12,17 @@ A test site needs only a PostgreSQL database. Add these for **Production** and d
 | `DATABASE_URL`                                                                   | Database address                                                    |
 | `JWT_SECRET`, `CODE_SECRET`, `ENCRYPTION_KEY`, `INTERNAL_API_KEY`, `CRON_SECRET` | A different random secret for each, made with the command in step 2 |
 
+The quick way:
+
+1. In the Vercel project, open **Storage**, create a Neon database and connect it to the project. This adds `DATABASE_URL`.
+2. Run this command. Paste its 6 lines into the first **Key** box under **Settings, Environment Variables**, and tick **Production**.
+
+   ```bash
+   node -e "const r=()=>require('crypto').randomBytes(32).toString('hex');console.log(['TRIAL_MODE=true',...['JWT_SECRET','CODE_SECRET','ENCRYPTION_KEY','INTERNAL_API_KEY','CRON_SECRET'].map(k=>k+'='+r())].join('\n'))"
+   ```
+
+3. Open **Deployments** and redeploy the newest one. Do not import the repository again: that makes a new project without settings.
+
 Then make the first admin (step 4).
 
 - SMS codes and emails are written in Vercel's **Logs** and not sent. Search there for "is your eziTutor code".
