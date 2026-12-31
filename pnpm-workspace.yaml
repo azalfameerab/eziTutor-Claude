@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  '@types/node': ^22.0.0
+  typescript: 6.0.3
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - prisma
+  - esbuild
+  - sharp
+  - '@swc/core'

@@ -1,0 +1,458 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PARENT
+  TUTOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum Gender {
+  FEMALE
+  MALE
+}
+
+enum TeachingMode {
+  ONLINE
+  PARENT_HOME
+  TUTOR_HOME
+}
+
+enum Qualification {
+  MATRIC
+  INTERMEDIATE
+  BACHELORS
+  MASTERS
+  MPHIL
+  PHD
+  OTHER
+}
+
+enum ProfileStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum DocumentType {
+  ID_FRONT
+  ID_BACK
+  DEGREE
+  OTHER
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+enum ReportReason {
+  FAKE_PROFILE
+  WRONG_INFORMATION
+  BAD_BEHAVIOUR
+  SAFETY_CONCERN
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum FilePurpose {
+  PROFILE_PHOTO
+  TUTOR_DOCUMENT
+}
+
+enum CodePurpose {
+  LOGIN
+  VERIFY_PHONE
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+// ---------- Accounts ----------
+
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  role            Role
+  status          UserStatus @default(ACTIVE)
+  name            String
+  phone           String?    @unique
+  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(3)
+  email           String?    @unique
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  passwordHash    String?    @map("password_hash")
+  locale          String     @default("en")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions Session[]
+  parent   ParentProfile?
+  tutor    TutorProfile?
+  files    File[]
+  reports  Report[]
+  auditLog AuditLog[]
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model Session {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  refreshTokenHash  String    @map("refresh_token_hash")
+  previousTokenHash String?   @map("previous_token_hash")
+  rotatedAt         DateTime  @default(now()) @map("rotated_at") @db.Timestamptz(3)
+  userAgent         String?   @map("user_agent")
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model VerificationCode {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  target     String
+  purpose    CodePurpose
+  codeHash   String      @map("code_hash")
+  attempts   Int         @default(0)
+  expiresAt  DateTime    @map("expires_at") @db.Timestamptz(3)
+  consumedAt DateTime?   @map("consumed_at") @db.Timestamptz(3)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([target, purpose, createdAt])
+  @@index([expiresAt])
+  @@map("verification_codes")
+}
+
+model ParentProfile {
+  userId           String           @id @map("user_id") @db.Uuid
+  shareContactInfo Boolean          @default(false) @map("share_contact_info")
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requests         ContactRequest[]
+  savedTutors      SavedTutor[]
+
+  @@map("parent_profiles")
+}
+
+// ---------- Lists managed by admins ----------
+
+model City {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  slug      String         @unique
+  nameEn    String         @map("name_en")
+  nameUr    String?        @map("name_ur")
+  sortOrder Int            @default(0) @map("sort_order")
+  isActive  Boolean        @default(true) @map("is_active")
+  areas     Area[]
+  tutors    TutorProfile[]
+
+  @@map("cities")
+}
+
+model Area {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  cityId    String         @map("city_id") @db.Uuid
+  slug      String
+  nameEn    String         @map("name_en")
+  nameUr    String?        @map("name_ur")
+  sortOrder Int            @default(0) @map("sort_order")
+  isActive  Boolean        @default(true) @map("is_active")
+  city      City           @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  tutors    TutorProfile[]
+
+  @@unique([cityId, slug])
+  @@map("areas")
+}
+
+model Subject {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  slug      String           @unique
+  nameEn    String           @map("name_en")
+  nameUr    String?          @map("name_ur")
+  sortOrder Int              @default(0) @map("sort_order")
+  isActive  Boolean          @default(true) @map("is_active")
+  offerings TutorOffering[]
+  requests  ContactRequest[]
+
+  @@map("subjects")
+}
+
+model ClassLevel {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  slug      String           @unique
+  nameEn    String           @map("name_en")
+  nameUr    String?          @map("name_ur")
+  sortOrder Int              @default(0) @map("sort_order")
+  isActive  Boolean          @default(true) @map("is_active")
+  offerings TutorOffering[]
+  requests  ContactRequest[]
+
+  @@map("class_levels")
+}
+
+model Language {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  slug      String          @unique
+  nameEn    String          @map("name_en")
+  nameUr    String?         @map("name_ur")
+  sortOrder Int             @default(0) @map("sort_order")
+  isActive  Boolean         @default(true) @map("is_active")
+  tutors    TutorLanguage[]
+
+  @@map("languages")
+}
+
+// ---------- Tutors ----------
+
+/// Only publishable fields live here. Private data is in TutorPrivate and User.
+model TutorProfile {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  userId          String         @unique @map("user_id") @db.Uuid
+  slug            String         @unique
+  status          ProfileStatus  @default(DRAFT)
+  name            String
+  photoFileId     String?        @map("photo_file_id") @db.Uuid
+  gender          Gender?
+  cityId          String?        @map("city_id") @db.Uuid
+  areaId          String?        @map("area_id") @db.Uuid
+  qualification   Qualification?
+  institution     String?
+  experienceYears Int?           @map("experience_years")
+  modes           TeachingMode[]
+  feeMin          Int?           @map("fee_min")
+  feeMax          Int?           @map("fee_max")
+  intro           String?
+  /// Edits made after approval that wait for an admin
+  pendingChanges  Json?          @map("pending_changes")
+  submittedAt     DateTime?      @map("submitted_at") @db.Timestamptz(3)
+  approvedAt      DateTime?      @map("approved_at") @db.Timestamptz(3)
+  verifiedAt      DateTime?      @map("verified_at") @db.Timestamptz(3)
+  rejectionReason String?        @map("rejection_reason")
+  ratingAvg       Decimal?       @map("rating_avg") @db.Decimal(3, 2)
+  ratingCount     Int            @default(0) @map("rating_count")
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photo        File?               @relation(fields: [photoFileId], references: [id], onDelete: SetNull)
+  city         City?               @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  area         Area?               @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  private      TutorPrivate?
+  offerings    TutorOffering[]
+  availability TutorAvailability[]
+  languages    TutorLanguage[]
+  documents    TutorDocument[]
+  requests     ContactRequest[]
+  savedBy      SavedTutor[]
+  reports      Report[]
+
+  @@index([status, cityId, areaId])
+  @@index([status, feeMin])
+  @@index([modes], type: Gin)
+  @@map("tutor_profiles")
+}
+
+/// Never selected by public code.
+model TutorPrivate {
+  tutorId       String       @id @map("tutor_id") @db.Uuid
+  fullAddress   String?      @map("full_address")
+  cnicEncrypted String?      @map("cnic_encrypted")
+  cnicHash      String?      @map("cnic_hash")
+  tutor         TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([cnicHash])
+  @@map("tutor_private")
+}
+
+model TutorOffering {
+  tutorId      String       @map("tutor_id") @db.Uuid
+  subjectId    String       @map("subject_id") @db.Uuid
+  classLevelId String       @map("class_level_id") @db.Uuid
+  tutor        TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  subject      Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  classLevel   ClassLevel   @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
+
+  @@id([tutorId, subjectId, classLevelId])
+  @@index([subjectId, classLevelId])
+  @@map("tutor_offerings")
+}
+
+model TutorAvailability {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  tutorId     String       @map("tutor_id") @db.Uuid
+  weekday     Int          @db.SmallInt
+  startMinute Int          @map("start_minute") @db.SmallInt
+  endMinute   Int          @map("end_minute") @db.SmallInt
+  tutor       TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([tutorId])
+  @@map("tutor_availability")
+}
+
+model TutorLanguage {
+  tutorId    String       @map("tutor_id") @db.Uuid
+  languageId String       @map("language_id") @db.Uuid
+  tutor      TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  language   Language     @relation(fields: [languageId], references: [id], onDelete: Restrict)
+
+  @@id([tutorId, languageId])
+  @@map("tutor_languages")
+}
+
+model TutorDocument {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  tutorId    String       @map("tutor_id") @db.Uuid
+  type       DocumentType
+  fileId     String       @unique @map("file_id") @db.Uuid
+  status     ReviewStatus @default(PENDING)
+  note       String?
+  reviewedBy String?      @map("reviewed_by") @db.Uuid
+  reviewedAt DateTime?    @map("reviewed_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  tutor      TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  file       File         @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  @@index([tutorId])
+  @@index([status])
+  @@map("tutor_documents")
+}
+
+/// Uploads always land in private storage. Only cleaned profile photos get a publicKey.
+model File {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  ownerId   String         @map("owner_id") @db.Uuid
+  purpose   FilePurpose
+  key       String         @unique
+  publicKey String?        @unique @map("public_key")
+  mime      String
+  size      Int
+  readyAt   DateTime?      @map("ready_at") @db.Timestamptz(3)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  owner     User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  photoOf   TutorProfile[]
+  document  TutorDocument?
+
+  @@index([ownerId])
+  @@map("files")
+}
+
+// ---------- Activity ----------
+
+/// An ACCEPTED request is the proof that a parent and tutor are connected.
+/// Reviews, chat and requirement posts should build on this table.
+model ContactRequest {
+  id                   String        @id @default(uuid(7)) @db.Uuid
+  parentId             String        @map("parent_id") @db.Uuid
+  tutorId              String        @map("tutor_id") @db.Uuid
+  subjectId            String        @map("subject_id") @db.Uuid
+  classLevelId         String        @map("class_level_id") @db.Uuid
+  mode                 TeachingMode
+  message              String?
+  demoRequested        Boolean       @default(false) @map("demo_requested")
+  demoPreferredAt      DateTime?     @map("demo_preferred_at") @db.Timestamptz(3)
+  /// null = follow ParentProfile.shareContactInfo
+  shareContactOverride Boolean?      @map("share_contact_override")
+  status               RequestStatus @default(PENDING)
+  respondedAt          DateTime?     @map("responded_at") @db.Timestamptz(3)
+  expiresAt            DateTime      @map("expires_at") @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  parent               ParentProfile @relation(fields: [parentId], references: [userId], onDelete: Cascade)
+  tutor                TutorProfile  @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  subject              Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  classLevel           ClassLevel    @relation(fields: [classLevelId], references: [id], onDelete: Restrict)
+
+  // A partial unique index (one PENDING request per parent and tutor) is in the migration.
+  @@index([parentId, createdAt])
+  @@index([tutorId, status, createdAt])
+  @@index([status, expiresAt])
+  @@map("contact_requests")
+}
+
+model SavedTutor {
+  parentId  String        @map("parent_id") @db.Uuid
+  tutorId   String        @map("tutor_id") @db.Uuid
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  parent    ParentProfile @relation(fields: [parentId], references: [userId], onDelete: Cascade)
+  tutor     TutorProfile  @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@id([parentId, tutorId])
+  @@map("saved_tutors")
+}
+
+model Report {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  reporterId String       @map("reporter_id") @db.Uuid
+  tutorId    String       @map("tutor_id") @db.Uuid
+  reason     ReportReason
+  details    String?
+  status     ReportStatus @default(OPEN)
+  resolution String?
+  handledBy  String?      @map("handled_by") @db.Uuid
+  handledAt  DateTime?    @map("handled_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  tutor      TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([tutorId])
+  @@map("reports")
+}
+
+model ContactMessage {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  name      String
+  email     String
+  message   String
+  handledAt DateTime? @map("handled_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("contact_messages")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}

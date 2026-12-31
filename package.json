@@ -1,0 +1,28 @@
+{
+  "name": "ezitutor",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @ezitutor/api test:e2e",
+    "db:migrate": "pnpm --filter @ezitutor/api db:migrate",
+    "db:deploy": "pnpm --filter @ezitutor/api db:deploy",
+    "db:seed": "pnpm --filter @ezitutor/api db:seed",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.19",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.79.0"
+  }
+}
