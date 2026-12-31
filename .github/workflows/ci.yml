@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ezitutor
+          POSTGRES_PASSWORD: ezitutor
+          POSTGRES_DB: ezitutor
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ezitutor" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp apps/api/.env.example apps/api/.env && cp apps/web/.env.example apps/web/.env.local
+      - run: pnpm lint
+      - run: pnpm exec prettier --check .
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:e2e

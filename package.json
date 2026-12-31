@@ -1,6 +1,7 @@
 {
   "name": "ezitutor",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.12"
@@ -19,7 +20,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.5.3",
     "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
     "turbo": "^2.11.19",
     "typescript": "catalog:",

@@ -6,7 +6,7 @@
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "src/generated/**"],
-      "env": ["NEXT_PUBLIC_*", "API_INTERNAL_URL", "INTERNAL_API_KEY"]
+      "env": ["NEXT_PUBLIC_*", "NEXT_STANDALONE", "API_INTERNAL_URL", "INTERNAL_API_KEY"]
     },
     "typecheck": { "dependsOn": ["^build"] },
     "test": { "dependsOn": ["^build"] },

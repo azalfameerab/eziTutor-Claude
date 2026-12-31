@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+@import '@ezitutor/design-tokens/theme.css';
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'Noto Nastaliq Urdu', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-page text-ink;
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-pencil);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+  dialog::backdrop {
+    background: rgb(22 36 61 / 0.55);
+  }
+  /* Urdu script needs more room between lines */
+  [dir='rtl'] body {
+    line-height: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 70rem;
+  padding-inline: 1.25rem;
+}
