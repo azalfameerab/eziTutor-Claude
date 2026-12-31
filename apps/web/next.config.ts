@@ -7,11 +7,13 @@ const { VERCEL, VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VE
   process.env;
 const vercelHost =
   (VERCEL_ENV === 'production' ? VERCEL_PROJECT_PRODUCTION_URL : VERCEL_BRANCH_URL) || VERCEL_URL;
+/** A setting, unless it is empty or an address copied from .env.example. */
+const own = (value?: string) => (value?.includes('//localhost') ? undefined : value) || undefined;
 const vercelEnv: Record<string, string> =
   VERCEL && vercelHost
     ? {
-        NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || `https://${vercelHost}`,
-        NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '/api/v1',
+        NEXT_PUBLIC_SITE_URL: own(process.env.NEXT_PUBLIC_SITE_URL) ?? `https://${vercelHost}`,
+        NEXT_PUBLIC_API_URL: own(process.env.NEXT_PUBLIC_API_URL) ?? '/api/v1',
       }
     : {};
 

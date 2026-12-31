@@ -66,7 +66,7 @@ Do not add `API_URL`, `WEB_URL`, `NEXT_PUBLIC_API_URL` or `NEXT_PUBLIC_SITE_URL`
 
 ## 3. Deploy
 
-Each production build checks the settings, updates the database, and adds subjects, classes, cities and languages to an empty database. If a setting is missing, the build stops and the log names it under **Wrong API settings**.
+Each production build checks the settings, updates the database, and adds subjects, classes, cities and languages to an empty database. If something is wrong, the build stops. Search the build log for **EZITUTOR DEPLOY PROBLEM** to see why.
 
 Preview builds do not change the database. Give previews their own database, never the production one.
 

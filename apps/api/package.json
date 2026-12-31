@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "build:vercel": "turbo run build --filter=@ezitutor/api^... && pnpm build && node dist/scripts/release.js",
+    "build:vercel": "node ../../scripts/build-shared.mjs && pnpm build && node dist/scripts/release.js",
     "dev": "prisma generate && nest start --watch --preserveWatchOutput",
     "start": "node dist/main.js",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",

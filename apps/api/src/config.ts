@@ -5,6 +5,9 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 
 // On Vercel the website and the API share one address, which Vercel tells us.
 if (process.env.VERCEL) {
+  // Addresses copied from .env.example do not work there.
+  for (const key of ['WEB_URL', 'API_URL', 'CORS_ORIGINS'])
+    if (process.env[key]?.includes('//localhost')) delete process.env[key];
   const { VERCEL_ENV, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_BRANCH_URL, VERCEL_URL } = process.env;
   const host =
     (VERCEL_ENV === 'production' ? VERCEL_PROJECT_PRODUCTION_URL : VERCEL_BRANCH_URL) || VERCEL_URL;
@@ -13,20 +16,23 @@ if (process.env.VERCEL) {
     process.env.API_URL ||= process.env.WEB_URL;
     process.env.CORS_ORIGINS ||= process.env.WEB_URL;
   }
-  process.env.TRUST_PROXY ||= '1';
+  if (!Number(process.env.TRUST_PROXY)) process.env.TRUST_PROXY = '1';
 }
 
 // A test site that needs only a database and secrets. Real drivers can still be set one by one.
 if (process.env.TRIAL_MODE === 'true') {
   process.env.SMS_DRIVER ||= 'console';
   process.env.EMAIL_DRIVER ||= 'console';
-  process.env.STORAGE_DRIVER ||= 'off';
+  if (process.env.STORAGE_DRIVER !== 's3' && process.env.NODE_ENV === 'production')
+    process.env.STORAGE_DRIVER = 'off';
 }
 
 const optional = z
   .string()
   .optional()
   .transform((v) => v || undefined);
+
+const secret = z.string({ error: 'is missing' }).min(32, 'must have at least 32 characters');
 
 const schema = z
   .object({
@@ -40,11 +46,18 @@ const schema = z
       .default('http://localhost:3000')
       .transform((v) => v.split(',').map((s) => s.trim())),
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-    DATABASE_URL: z.string().min(1),
+    DATABASE_URL: z
+      .string({ error: 'is missing' })
+      .regex(
+        /^postgres(ql)?:\/\//,
+        'must start with postgresql:// (no quotes or "psql" before it)',
+      ),
     REDIS_URL: optional,
-    JWT_SECRET: z.string().min(32),
-    CODE_SECRET: z.string().min(32),
-    ENCRYPTION_KEY: z.string().regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters'),
+    JWT_SECRET: secret,
+    CODE_SECRET: secret,
+    ENCRYPTION_KEY: z
+      .string({ error: 'is missing' })
+      .regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters'),
     INTERNAL_API_KEY: optional,
     CRON_SECRET: optional,
     STORAGE_DRIVER: z.enum(['local', 's3', 'off']).default('local'),
