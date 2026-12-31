@@ -16,6 +16,13 @@ if (process.env.VERCEL) {
   process.env.TRUST_PROXY ||= '1';
 }
 
+// A test site that needs only a database and secrets. Real drivers can still be set one by one.
+if (process.env.TRIAL_MODE === 'true') {
+  process.env.SMS_DRIVER ||= 'console';
+  process.env.EMAIL_DRIVER ||= 'console';
+  process.env.STORAGE_DRIVER ||= 'off';
+}
+
 const optional = z
   .string()
   .optional()
@@ -24,6 +31,7 @@ const optional = z
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    TRIAL_MODE: z.enum(['true', 'false', '']).default('false'),
     PORT: z.coerce.number().default(4000),
     API_URL: z.url().default('http://localhost:4000'),
     WEB_URL: z.url().default('http://localhost:3000'),
@@ -39,7 +47,7 @@ const schema = z
     ENCRYPTION_KEY: z.string().regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters'),
     INTERNAL_API_KEY: optional,
     CRON_SECRET: optional,
-    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    STORAGE_DRIVER: z.enum(['local', 's3', 'off']).default('local'),
     S3_ENDPOINT: optional,
     S3_REGION: z.string().default('us-east-1'),
     S3_ACCESS_KEY_ID: optional,
@@ -75,8 +83,12 @@ const schema = z
       const bad = (path: string, message: string) =>
         ctx.addIssue({ code: 'custom', path: [path], message });
       if (c.STORAGE_DRIVER === 'local') bad('STORAGE_DRIVER', 'must be s3 in production');
-      if (c.SMS_DRIVER === 'console') bad('SMS_DRIVER', 'console would print login codes to logs');
-      if (c.EMAIL_DRIVER === 'console') bad('EMAIL_DRIVER', 'console would print codes to logs');
+      const trial = c.TRIAL_MODE === 'true';
+      if (c.STORAGE_DRIVER === 'off' && !trial) bad('STORAGE_DRIVER', 'must be s3 in production');
+      if (c.SMS_DRIVER === 'console' && !trial)
+        bad('SMS_DRIVER', 'console would print login codes to logs');
+      if (c.EMAIL_DRIVER === 'console' && !trial)
+        bad('EMAIL_DRIVER', 'console would print codes to logs');
       for (const key of ['JWT_SECRET', 'CODE_SECRET', 'INTERNAL_API_KEY'] as const)
         if (c[key]?.startsWith('dev-')) bad(key, 'still has the example value');
       if (c.ENCRYPTION_KEY.startsWith('0001020304'))

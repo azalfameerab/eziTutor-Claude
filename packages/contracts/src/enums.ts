@@ -79,6 +79,7 @@ export const ErrorCode = z.enum([
   'MODE_NOT_OFFERED',
   'ALREADY_REPORTED',
   'FILE_INVALID',
+  'UPLOADS_OFF',
   'IN_USE',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;

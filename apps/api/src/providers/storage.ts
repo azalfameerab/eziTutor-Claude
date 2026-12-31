@@ -10,6 +10,7 @@ import { Global, Injectable, Module } from '@nestjs/common';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { keyedHash, safeEqual } from '../common/crypto.js';
+import { AppError } from '../common/errors.js';
 import { API_PREFIX, config } from '../config.js';
 
 const UPLOAD_SECONDS = 10 * 60;
@@ -183,12 +184,30 @@ export class LocalStorage extends StorageProvider {
   }
 }
 
+/** Trial mode without a storage service: every upload gets a clear answer. */
+@Injectable()
+export class NoStorage extends StorageProvider {
+  private off(): never {
+    throw new AppError('UPLOADS_OFF', 'Uploads are off on this trial site');
+  }
+  uploadUrl = async () => this.off();
+  privateSize = async () => this.off();
+  readPrivate = async () => this.off();
+  readUrl = async () => this.off();
+  putPublic = async () => this.off();
+  deletePrivate = async () => undefined;
+  deletePublic = async () => undefined;
+  publicUrl = () => '';
+}
+
+const drivers = { s3: S3Storage, local: LocalStorage, off: NoStorage };
+
 @Global()
 @Module({
   providers: [
     {
       provide: StorageProvider,
-      useClass: config.STORAGE_DRIVER === 's3' ? S3Storage : LocalStorage,
+      useClass: drivers[config.STORAGE_DRIVER],
     },
   ],
   exports: [StorageProvider],

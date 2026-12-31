@@ -25,10 +25,10 @@ export class FilesService {
 
   async createUpload(ownerId: string, dto: UploadUrlDto) {
     const key = `${dto.purpose === 'PROFILE_PHOTO' ? 'photos' : 'documents'}/${randomUUID()}`;
+    const { url, headers } = await this.storage.uploadUrl(key, dto.mime, dto.size);
     const file = await this.prisma.file.create({
       data: { ownerId, purpose: dto.purpose, key, mime: dto.mime, size: dto.size },
     });
-    const { url, headers } = await this.storage.uploadUrl(key, dto.mime, dto.size);
     return { fileId: file.id, uploadUrl: url, headers };
   }
 

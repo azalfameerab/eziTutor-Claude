@@ -10,7 +10,7 @@ import { Footer } from '@/components/footer';
 import { Header } from '@/components/header';
 import { Providers } from '@/components/providers';
 import { routing } from '@/i18n/routing';
-import { SITE_URL } from '@/lib/env';
+import { SITE_URL, TRIAL } from '@/lib/env';
 
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
 export const viewport: Viewport = { themeColor: colors.cover };
@@ -35,6 +35,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             >
               {t('skipToContent')}
             </a>
+            {TRIAL && <p className="bg-pencil px-4 py-2 text-center font-semibold">{t('trial')}</p>}
             <Header />
             <main id="content" className="flex-1">
               {children}

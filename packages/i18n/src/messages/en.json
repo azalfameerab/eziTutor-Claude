@@ -1,5 +1,6 @@
 {
   "common": {
+    "trial": "This is a test site. Do not enter real personal details.",
     "appName": "eziTutor",
     "loading": "Loading",
     "retry": "Try again",
@@ -121,6 +122,7 @@
     "MODE_NOT_OFFERED": "This tutor does not teach in that way.",
     "ALREADY_REPORTED": "You already reported this profile. Our team is looking at it.",
     "FILE_INVALID": "We could not read this file. Use a JPG, PNG, WebP or PDF smaller than 8 MB.",
+    "UPLOADS_OFF": "This is a test site, so files cannot be uploaded here.",
     "IN_USE": "This item is in use, so it cannot be deleted. Turn it off instead."
   },
   "fields": {

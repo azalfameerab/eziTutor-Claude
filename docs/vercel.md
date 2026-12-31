@@ -2,6 +2,24 @@
 
 `vercel.json` puts the website and the API in one Vercel project, on one address. `/api/...` goes to the API and everything else to the website.
 
+## Trial mode: see it live first
+
+A test site needs only a PostgreSQL database. Add these for **Production** and deploy:
+
+| Name                                                                             | Value                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `TRIAL_MODE`                                                                     | `true`                                                              |
+| `DATABASE_URL`                                                                   | Database address                                                    |
+| `JWT_SECRET`, `CODE_SECRET`, `ENCRYPTION_KEY`, `INTERNAL_API_KEY`, `CRON_SECRET` | A different random secret for each, made with the command in step 2 |
+
+Then make the first admin (step 4).
+
+- SMS codes and emails are written in Vercel's **Logs** and not sent. Search there for "is your eziTutor code".
+- Photo and document uploads are off, so no tutor can get the Verified badge.
+- Every page shows a notice, and search engines are asked to stay away.
+
+**Do not invite real users in trial mode.** Anyone who can open your Vercel logs can read the login codes. Before launch, complete the steps below, delete `TRIAL_MODE`, use a new empty database and deploy again.
+
 ## 1. Get the outside services
 
 | Need                                      | Examples                                                                                     |
