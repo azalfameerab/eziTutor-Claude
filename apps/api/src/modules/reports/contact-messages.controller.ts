@@ -1,7 +1,7 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { contactMessageSchema } from '@ezitutor/contracts';
-import { createZodDto, ZodResponse } from 'nestjs-zod';
+import { createZodDto, ZodResponse } from '@ezitutor/nest-addons';
 import { Public } from '../../common/auth.js';
 import { OK, OkDto } from '../../common/dto.js';
 import { PrismaService } from '../../common/prisma.service.js';

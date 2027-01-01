@@ -5,10 +5,13 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
-import { ThrottlerException } from '@nestjs/throttler';
 import { fieldErrors, type ApiErrorBody, type ErrorCode } from '@ezitutor/contracts';
 import type { Response } from 'express';
-import { ZodSerializationException, ZodValidationException } from 'nestjs-zod';
+import {
+  ThrottlerException,
+  ZodSerializationException,
+  ZodValidationException,
+} from '@ezitutor/nest-addons';
 import { ZodError } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
 

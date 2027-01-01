@@ -1,8 +1,12 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
+import {
+  ThrottlerGuard,
+  ThrottlerModule,
+  ZodSerializerInterceptor,
+  ZodValidationPipe,
+} from '@ezitutor/nest-addons';
 import { AuditModule } from './common/audit.service.js';
 import { AuthGuard } from './common/auth.js';
 import { AllExceptionsFilter } from './common/errors.js';

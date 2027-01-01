@@ -17,7 +17,7 @@ import {
   updateReportSchema,
   updateUserStatusSchema,
 } from '@ezitutor/contracts';
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@ezitutor/nest-addons';
 
 export class AdminStatsDto extends createZodDto(adminStatsSchema) {}
 export class AdminTutorQueryDto extends createZodDto(adminTutorQuerySchema) {}

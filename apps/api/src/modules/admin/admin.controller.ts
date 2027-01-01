@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { CatalogType } from '@ezitutor/contracts';
-import { ZodResponse } from 'nestjs-zod';
+import { ZodResponse } from '@ezitutor/nest-addons';
 import { AuditService } from '../../common/audit.service.js';
 import { CurrentUser, Roles, type AuthUser } from '../../common/auth.js';
 import { Action, OK, OkDto } from '../../common/dto.js';

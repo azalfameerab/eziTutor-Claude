@@ -1,6 +1,6 @@
 import { applyDecorators, HttpCode } from '@nestjs/common';
 import { okSchema, type Paged } from '@ezitutor/contracts';
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@ezitutor/nest-addons';
 
 export class OkDto extends createZodDto(okSchema) {}
 export const OK = { ok: true } as const;

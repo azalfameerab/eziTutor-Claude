@@ -13,7 +13,7 @@ import {
 import { ApiBearerAuth, ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { MAX_FILE_BYTES } from '@ezitutor/contracts';
 import type { Request, Response } from 'express';
-import { ZodResponse } from 'nestjs-zod';
+import { ZodResponse } from '@ezitutor/nest-addons';
 import { CurrentUser, Public, Roles, type AuthUser } from '../../common/auth.js';
 import { Action, OK, OkDto } from '../../common/dto.js';
 import { AppError, notFound } from '../../common/errors.js';

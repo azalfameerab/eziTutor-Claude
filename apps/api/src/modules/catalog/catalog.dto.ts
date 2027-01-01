@@ -6,7 +6,7 @@ import {
   createCatalogItemSchema,
   updateCatalogItemSchema,
 } from '@ezitutor/contracts';
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@ezitutor/nest-addons';
 
 export class CatalogItemDto extends createZodDto(catalogItemSchema) {}
 export class AreaDto extends createZodDto(areaSchema) {}

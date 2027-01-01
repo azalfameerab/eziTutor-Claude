@@ -2,7 +2,7 @@ import { Body, Controller, Headers, Post, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthResult } from '@ezitutor/contracts';
 import type { CookieOptions, Request, Response } from 'express';
-import { ZodResponse } from 'nestjs-zod';
+import { ZodResponse } from '@ezitutor/nest-addons';
 import { CurrentUser, Public, type AuthUser } from '../../common/auth.js';
 import { Action, OK, OkDto } from '../../common/dto.js';
 import { StrictLimit } from '../../common/throttle.js';

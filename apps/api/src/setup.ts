@@ -3,7 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import { cleanupOpenApiDoc } from 'nestjs-zod';
+import { cleanupOpenApiDoc } from '@ezitutor/nest-addons';
 import { API_PREFIX, config } from './config.js';
 
 // Vercel only ships files it sees in the code. The API documentation page needs these.

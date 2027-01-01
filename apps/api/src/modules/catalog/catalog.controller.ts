@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { ZodResponse } from 'nestjs-zod';
+import { ZodResponse } from '@ezitutor/nest-addons';
 import { Public } from '../../common/auth.js';
 import { AreaDto, AreasQueryDto, CatalogItemDto } from './catalog.dto.js';
 import { CatalogService } from './catalog.service.js';

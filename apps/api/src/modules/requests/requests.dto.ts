@@ -7,7 +7,7 @@ import {
   tutorRequestSchema,
   updateContactSharingSchema,
 } from '@ezitutor/contracts';
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@ezitutor/nest-addons';
 
 export class CreateContactRequestDto extends createZodDto(createContactRequestSchema) {}
 export class UpdateContactSharingDto extends createZodDto(updateContactSharingSchema) {}

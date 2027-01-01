@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ZodResponse } from 'nestjs-zod';
+import { ZodResponse } from '@ezitutor/nest-addons';
 import { CurrentUser, type AuthUser } from '../../common/auth.js';
 import { OK, OkDto } from '../../common/dto.js';
 import { StrictLimit } from '../../common/throttle.js';

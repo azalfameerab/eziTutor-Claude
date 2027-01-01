@@ -1,6 +1,10 @@
-import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import { applyDecorators, type ExecutionContext } from '@nestjs/common';
-import { SkipThrottle, Throttle, type ThrottlerModuleOptions } from '@nestjs/throttler';
+import {
+  SkipThrottle,
+  Throttle,
+  ThrottlerStorageRedisService,
+  type ThrottlerModuleOptions,
+} from '@ezitutor/nest-addons';
 import { normalizePhone } from '@ezitutor/contracts';
 import type { Request } from 'express';
 import { config } from '../config.js';

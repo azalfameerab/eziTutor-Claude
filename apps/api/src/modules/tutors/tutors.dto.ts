@@ -13,7 +13,7 @@ import {
   updateTutorPrivateSchema,
   updateTutorProfileSchema,
 } from '@ezitutor/contracts';
-import { createZodDto } from 'nestjs-zod';
+import { createZodDto } from '@ezitutor/nest-addons';
 
 export class TutorSearchDto extends createZodDto(tutorSearchSchema) {}
 export class TutorPageDto extends createZodDto(tutorPageSchema) {}

@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { pageQuery, parentSettingsSchema, updateParentSettingsSchema } from '@ezitutor/contracts';
-import { createZodDto, ZodResponse } from 'nestjs-zod';
+import { createZodDto, ZodResponse } from '@ezitutor/nest-addons';
 import { CurrentUser, Roles, type AuthUser } from '../../common/auth.js';
 import { OK, OkDto, paginate } from '../../common/dto.js';
 import { notFound } from '../../common/errors.js';
